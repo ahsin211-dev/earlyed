@@ -1,0 +1,15 @@
+{
+  "project_id": "earlyed-platform",
+  "api": {
+    "port": 54321,
+    "schemas": ["public", "auth_ext"],
+    "extra_search_path": ["public", "auth_ext"]
+  },
+  "db": {
+    "port": 54322,
+    "major_version": 15
+  },
+  "studio": {
+    "port": 54323
+  }
+}
