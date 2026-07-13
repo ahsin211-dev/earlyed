@@ -1,0 +1,32 @@
+# Supabase project configuration. Adjust project_id per environment.
+project_id = "earlyed"
+
+[db]
+major_version = 16
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/seed.sql"]
+
+[auth]
+site_url = "http://localhost:3000"
+# Strong password policy + email confirmation for production security.
+minimum_password_length = 12
+enable_confirmations = true
+
+[storage]
+# Private buckets are created via migration 0026_storage.sql (public = false).
+
+# ---- Edge Functions ----
+# Stripe calls this endpoint directly and authenticates via its own signature, NOT a
+# Supabase user JWT, so JWT verification MUST be disabled for it.
+[functions.stripe-webhook]
+verify_jwt = false
+
+# The rest require an authenticated user JWT (verified by the platform, then re-checked
+# server-side inside the function).
+[functions.booking-accept]
+verify_jwt = true
+
+[functions.document-signed-url]
+verify_jwt = true
