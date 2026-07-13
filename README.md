@@ -2,6 +2,17 @@
 
 Production-ready childcare and early-education workforce marketplace connecting professionals, educators, organizations, and administrators.
 
+## Documentation
+
+| Guide | Description |
+|-------|-------------|
+| **[Getting started](docs/GETTING-STARTED.md)** | How to run the app locally (Supabase, Edge Functions, WeWeb) |
+| **[Architecture index](docs/architecture/README.md)** | System design, security model, module map, doc links |
+| **[Code structure](docs/CODE-STRUCTURE.md)** | Repository layout, conventions, where to add code |
+| **[Supabase backend](supabase/README.md)** | Migrations, functions, local commands |
+| **[Phase 0 planning](docs/phase-0/REVIEW-CHECKLIST.md)** | Planning deliverables and review checklist |
+| **[Tests](tests/README.md)** | RLS and booking conflict test suites |
+
 ## Stack
 
 | Layer | Technology |
@@ -14,18 +25,48 @@ Production-ready childcare and early-education workforce marketplace connecting 
 | Monitoring | Sentry |
 | Analytics | PostHog |
 
-## Repository Structure
+## Quick start
+
+```bash
+git clone https://github.com/ahsin211-dev/earlyed.git
+cd earlyed
+cp .env.example .env
+
+# Start local Supabase (requires Docker)
+supabase start
+supabase db reset
+
+# Run tests
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f tests/rls/rls_tests.sql
+
+# Serve Edge Functions
+supabase functions serve --env-file supabase/.env.local
+```
+
+Full instructions: **[docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)**
+
+## Repository structure
 
 ```
-docs/phase-0/          Phase 0 planning deliverables (review before UI build)
-docs/design/           Design system and WeWeb page inventory (from Google Stitch)
-docs/data-retention/   Deletion and retention matrix
-supabase/migrations/   Version-controlled SQL migrations
-supabase/functions/    Edge Functions (privileged server-side workflows)
-tests/                 RLS, booking conflict, and webhook tests
+earlyed/
+├── docs/
+│   ├── GETTING-STARTED.md       # How to run the app
+│   ├── CODE-STRUCTURE.md        # Code layout and conventions
+│   ├── architecture/README.md   # Architecture documentation index
+│   ├── phase-0/                 # Planning deliverables
+│   ├── design/                  # Design system and WeWeb inventory
+│   └── data-retention/          # Deletion matrix
+├── supabase/
+│   ├── migrations/              # Version-controlled SQL schema
+│   ├── functions/               # Edge Functions (Deno)
+│   └── seed.sql                 # Dev seed data
+├── tests/                       # RLS and business rule tests
+└── .github/workflows/           # CI
 ```
 
-## Phase 0 Status
+WeWeb UI pages live in **EarlyEd's WeWeb workspace** (not in this repo). See [Getting started § Connect WeWeb](docs/GETTING-STARTED.md#6-connect-weweb-frontend).
+
+## Phase 0 status
 
 **Current phase:** Phase 0 — Planning and Technical Validation
 
@@ -44,29 +85,6 @@ Planning deliverables are in [`docs/phase-0/`](docs/phase-0/). **Do not begin fu
 | 9 | Development milestone plan | [09-development-milestone-plan.md](docs/phase-0/09-development-milestone-plan.md) |
 | 10 | Risk and limitation register | [10-risk-and-limitation-register.md](docs/phase-0/10-risk-and-limitation-register.md) |
 
-## Quick Start (Local Development)
-
-### Prerequisites
-
-- [Supabase CLI](https://supabase.com/docs/guides/cli) v1.200+
-- [Docker](https://www.docker.com/) (for local Supabase)
-- Node.js 20+ (for Edge Function tests)
-
-### Bootstrap local Supabase
-
-```bash
-supabase init   # if not already initialized
-supabase start
-supabase db reset   # applies migrations + seed
-```
-
-### Run RLS tests
-
-```bash
-psql "$DATABASE_URL" -f tests/rls/rls_tests.sql
-psql "$DATABASE_URL" -f tests/booking/conflict_tests.sql
-```
-
 ## Environments
 
 | Environment | Purpose | Supabase Project | WeWeb Project |
@@ -77,7 +95,7 @@ psql "$DATABASE_URL" -f tests/booking/conflict_tests.sql
 
 All accounts (Supabase, Stripe, WeWeb, domain, monitoring) are owned by **EarlyEd Technologies**.
 
-## Security Principles
+## Security principles
 
 - **RLS on every user-sensitive table** — never rely on WeWeb visibility rules alone
 - **No service-role key in WeWeb** — privileged actions via Edge Functions
