@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sql-tests:
+    name: SQL migrations + RLS/booking/billing tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL 16
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16 postgresql-contrib-16
+      - name: Run SQL test harness
+        run: |
+          export PGBIN=/usr/lib/postgresql/16/bin
+          bash supabase/tests/run_local.sh
+
+  edge-function-tests:
+    name: Edge Function unit tests (Deno)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check + test shared utilities
+        run: |
+          deno test supabase/functions/_shared/
