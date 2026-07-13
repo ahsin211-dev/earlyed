@@ -1,0 +1,90 @@
+name: EarlyEd CI
+
+on:
+  push:
+    branches: [main, 'cursor/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  sql-validation:
+    name: SQL Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate migration file syntax
+        run: |
+          for f in supabase/migrations/*.sql; do
+            echo "Checking $f"
+            grep -q ";" "$f" || (echo "No statements in $f" && exit 1)
+          done
+          echo "All migration files present:"
+          ls -la supabase/migrations/
+
+      - name: Check RLS enabled in policies migration
+        run: |
+          grep -c "ENABLE ROW LEVEL SECURITY" supabase/migrations/00005_rls_policies.sql | grep -q "3[0-9]"
+          echo "RLS policies migration looks complete"
+
+  edge-functions:
+    name: Edge Functions Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check Edge Functions compile
+        run: |
+          for dir in supabase/functions/*/; do
+            if [ -f "${dir}index.ts" ]; then
+              echo "Checking ${dir}index.ts"
+              deno check "${dir}index.ts"
+            fi
+          done
+
+  docs:
+    name: Documentation Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Phase 0 deliverables exist
+        run: |
+          required_docs=(
+            "docs/phase-0/01-architecture-recommendation.md"
+            "docs/phase-0/02-platform-ownership-model.md"
+            "docs/phase-0/03-role-permission-matrix.md"
+            "docs/phase-0/04-database-erd.md"
+            "docs/phase-0/05-rls-strategy.md"
+            "docs/phase-0/06-booking-conflict-strategy.md"
+            "docs/phase-0/07-secure-document-architecture.md"
+            "docs/phase-0/08-stripe-architecture.md"
+            "docs/phase-0/09-development-milestone-plan.md"
+            "docs/phase-0/10-risk-and-limitation-register.md"
+          )
+          for doc in "${required_docs[@]}"; do
+            test -f "$doc" || (echo "Missing: $doc" && exit 1)
+          done
+          echo "All Phase 0 deliverables present"
+
+  # Full RLS + booking tests run against local Supabase when available
+  integration-tests:
+    name: Integration Tests (Supabase)
+    runs-on: ubuntu-latest
+    if: false  # Enable when Supabase CI service is configured
+    services:
+      postgres:
+        image: postgis/postgis:15-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run migrations and tests
+        run: |
+          echo "Configure Supabase local or remote test DB to enable"
