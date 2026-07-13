@@ -5,6 +5,7 @@ node_modules/
 # Supabase
 supabase/.branches
 supabase/.temp
+supabase/.env.local
 
 # Environment
 .env
