@@ -1,0 +1,17 @@
+# Secrets & local env — never commit
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+supabase/.env
+
+# Node / Deno
+node_modules/
+.deno/
+
+# OS / editor
+.DS_Store
+*.log
